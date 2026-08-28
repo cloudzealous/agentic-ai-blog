@@ -1,0 +1,334 @@
+@prefix :     <http://cloudzealous.dev/badminton#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+#  Blog: Building a Badminton Ontology — From Players and
+#        Rankings to a Knowledge Graph
+#################################################################
+
+:BadmintonOntology a owl:Ontology ;
+    rdfs:label "Badminton Ontology" ;
+    rdfs:comment "Domain model for players, matches, tournaments and rankings." .
+
+
+#################################################################
+#  Classes
+#################################################################
+
+:Player            a owl:Class ; rdfs:label "Player" .
+:Country           a owl:Class ; rdfs:label "Country" .
+:Match             a owl:Class ; rdfs:label "Match" .
+:Tournament        a owl:Class ; rdfs:label "Tournament" .
+:TournamentLevel   a owl:Class ; rdfs:label "Tournament Level" .
+:Venue             a owl:Class ; rdfs:label "Venue" .
+:Season            a owl:Class ; rdfs:label "Season" .
+:Ranking           a owl:Class ; rdfs:label "Ranking" .
+:Performance       a owl:Class ; rdfs:label "Performance" .
+
+
+#################################################################
+#  Object Properties
+#################################################################
+
+:represents a owl:ObjectProperty ;
+    rdfs:domain :Player ; rdfs:range :Country ;
+    rdfs:label "represents" .
+
+:hasRanking a owl:ObjectProperty ;
+    rdfs:domain :Player ; rdfs:range :Ranking ;
+    rdfs:label "has ranking" .
+
+:participatesIn a owl:ObjectProperty ;
+    rdfs:domain :Player ; rdfs:range :Match ;
+    rdfs:label "participates in" .
+
+:hasPerformance a owl:ObjectProperty ;
+    rdfs:domain :Player ; rdfs:range :Performance ;
+    rdfs:label "has performance" .
+
+:player a owl:ObjectProperty ;
+    rdfs:domain :Match ; rdfs:range :Player ;
+    rdfs:comment "The player whose perspective this match record is written from, as distinct from :opponent." ;
+    rdfs:label "player" .
+
+:opponent a owl:ObjectProperty ;
+    rdfs:domain :Match ; rdfs:range :Player ;
+    rdfs:label "opponent" .
+
+:winner a owl:ObjectProperty ;
+    rdfs:domain :Match ; rdfs:range :Player ;
+    rdfs:label "winner" .
+
+:hasLevel a owl:ObjectProperty ;
+    rdfs:domain :Tournament ; rdfs:range :TournamentLevel ;
+    rdfs:label "has level" .
+
+:playedAt a owl:ObjectProperty ;
+    rdfs:domain :Tournament ; rdfs:range :Venue ;
+    rdfs:label "played at" .
+
+:partOf a owl:ObjectProperty ;
+    rdfs:comment "Reused across two domain/range pairs: Match->Tournament and Tournament->Season. Left untyped (no rdfs:domain/range) on purpose so both uses stay valid under plain RDFS." ;
+    rdfs:label "part of" .
+
+
+#################################################################
+#  Data Properties
+#################################################################
+
+:rank        a owl:DatatypeProperty ; rdfs:domain :Ranking ; rdfs:range xsd:integer ; rdfs:label "rank" .
+:points      a owl:DatatypeProperty ; rdfs:domain :Ranking ; rdfs:range xsd:integer ; rdfs:label "points" .
+:category    a owl:DatatypeProperty ; rdfs:domain :Ranking ; rdfs:range xsd:string  ; rdfs:label "category" .
+:week        a owl:DatatypeProperty ; rdfs:domain :Ranking ; rdfs:range xsd:integer ; rdfs:label "week" .
+:year        a owl:DatatypeProperty ; rdfs:domain :Ranking ; rdfs:range xsd:integer ; rdfs:label "year" .
+
+:playedOn    a owl:DatatypeProperty ; rdfs:domain :Match ; rdfs:range xsd:date ; rdfs:label "played on" .
+:score       a owl:DatatypeProperty ; rdfs:domain :Match ; rdfs:range xsd:string ; rdfs:label "score" .
+:round       a owl:DatatypeProperty ; rdfs:domain :Match ; rdfs:range xsd:string ; rdfs:label "round" .
+
+:winRate     a owl:DatatypeProperty ; rdfs:domain :Performance ; rdfs:range xsd:float ; rdfs:label "win rate" .
+:matchesPlayedCount a owl:DatatypeProperty ; rdfs:domain :Performance ; rdfs:range xsd:integer ; rdfs:label "matches played" .
+
+
+#################################################################
+#  Named Individuals — Countries
+#################################################################
+
+:IND a :Country ; rdfs:label "India" .
+:INA a :Country ; rdfs:label "Indonesia" .
+:THA a :Country ; rdfs:label "Thailand" .
+:SGP a :Country ; rdfs:label "Singapore" .
+:TPE a :Country ; rdfs:label "Chinese Taipei" .
+:MAS a :Country ; rdfs:label "Malaysia" .
+:CAN a :Country ; rdfs:label "Canada" .
+:HKG a :Country ; rdfs:label "Hong Kong" .
+
+
+#################################################################
+#  Named Individuals — Tournament Levels, Venues, Seasons
+#################################################################
+
+:SuperOneThousand a :TournamentLevel ; rdfs:label "BWF World Tour Super 1000" .
+:Super750         a :TournamentLevel ; rdfs:label "BWF World Tour Super 750" .
+:Super500         a :TournamentLevel ; rdfs:label "BWF World Tour Super 500" .
+:OlympicGames     a :TournamentLevel ; rdfs:label "Olympic Games" .
+
+:VenueBirmingham a :Venue ; rdfs:label "Utilita Arena Birmingham" .
+:VenueParisArena a :Venue ; rdfs:label "Porte de La Chapelle Arena, Paris" .
+:VenueParisOpen  a :Venue ; rdfs:label "Stade Pierre de Coubertin, Paris" .
+:VenueBangkok    a :Venue ; rdfs:label "Nimibutr Stadium, Bangkok" .
+
+:Season2024 a :Season ; rdfs:label "2024 Season" .
+:Season2026 a :Season ; rdfs:label "2026 Season" .
+
+
+#################################################################
+#  Named Individuals — Tournaments
+#  Source: public BWF World Tour tournament tier listings.
+#################################################################
+
+:AllEngland2024 a :Tournament ;
+    rdfs:label "All England Open 2024" ;
+    :hasLevel :SuperOneThousand ;
+    :playedAt :VenueBirmingham ;
+    :partOf :Season2024 .
+
+:ParisOlympics2024 a :Tournament ;
+    rdfs:label "Paris 2024 Olympics" ;
+    :hasLevel :OlympicGames ;
+    :playedAt :VenueParisArena ;
+    :partOf :Season2024 .
+
+:FrenchOpen2024 a :Tournament ;
+    rdfs:label "French Open 2024 (BWF Super 750)" ;
+    :hasLevel :Super750 ;
+    :playedAt :VenueParisOpen ;
+    :partOf :Season2024 .
+
+:ThailandOpen2026 a :Tournament ;
+    rdfs:label "Thailand Open 2026 (BWF Super 500)" ;
+    :hasLevel :Super500 ;
+    :playedAt :VenueBangkok ;
+    :partOf :Season2026 .
+
+
+#################################################################
+#  Named Individuals — Players
+#  The three narrative players have full match + performance data.
+#  The rest come from the live ranking snapshot below (ranking
+#  data only — realistic, not every player has recorded match
+#  history in this graph yet).
+#################################################################
+
+:LakshyaSen        a :Player ; rdfs:label "Lakshya Sen" ; :represents :IND .
+:JonatanChristie   a :Player ; rdfs:label "Jonatan Christie" ; :represents :INA .
+:KunlavutVitidsarn a :Player ; rdfs:label "Kunlavut Vitidsarn" ; :represents :THA .
+
+:JiaHengTeh          a :Player ; rdfs:label "Jia Heng Teh" ; :represents :SGP .
+:LohKeanYew          a :Player ; rdfs:label "Loh Kean Yew" ; :represents :SGP .
+:AlwiFarhan          a :Player ; rdfs:label "Alwi Farhan" ; :represents :INA .
+:ChiYuJen            a :Player ; rdfs:label "Chi Yu Jen" ; :represents :TPE .
+:TharunMannepalli     a :Player ; rdfs:label "Tharun Mannepalli" ; :represents :IND .
+:LinChunYi           a :Player ; rdfs:label "Lin Chun-Yi" ; :represents :TPE .
+:KidambiSrikanth      a :Player ; rdfs:label "Kidambi Srikanth" ; :represents :IND .
+:PanitchaphonTeeraratsakul a :Player ; rdfs:label "Panitchaphon Teeraratsakul" ; :represents :THA .
+:BrianYang           a :Player ; rdfs:label "Brian Yang" ; :represents :CAN .
+:JasonGunawan        a :Player ; rdfs:label "Jason Gunawan" ; :represents :HKG .
+:KiranGeorge         a :Player ; rdfs:label "Kiran George" ; :represents :IND .
+:LeeZiiJia           a :Player ; rdfs:label "Lee Zii Jia" ; :represents :MAS .
+
+
+#################################################################
+#  Named Individuals — Matches
+#################################################################
+
+:Match1 a :Match ;
+    rdfs:label "All England 2024 Semifinal — Christie def. Sen" ;
+    :player :LakshyaSen ; :opponent :JonatanChristie ; :winner :JonatanChristie ;
+    :partOf :AllEngland2024 ;
+    :round "Semifinal" ; :score "21-12, 10-21, 21-15" ;
+    :playedOn "2024-03-16"^^xsd:date .
+
+:Match1Reverse a :Match ;
+    rdfs:label "All England 2024 Semifinal — from Christie's perspective" ;
+    :player :JonatanChristie ; :opponent :LakshyaSen ; :winner :JonatanChristie ;
+    :partOf :AllEngland2024 ;
+    :round "Semifinal" ; :score "21-12, 10-21, 21-15" ;
+    :playedOn "2024-03-16"^^xsd:date .
+
+:Match2 a :Match ;
+    rdfs:label "Paris 2024 Olympics Group L — Sen def. Christie" ;
+    :player :LakshyaSen ; :opponent :JonatanChristie ; :winner :LakshyaSen ;
+    :partOf :ParisOlympics2024 ;
+    :round "Group Stage (Group L)" ; :score "21-18, 21-12" ;
+    :playedOn "2024-07-31"^^xsd:date .
+
+:Match2Reverse a :Match ;
+    rdfs:label "Paris 2024 Olympics Group L — from Christie's perspective" ;
+    :player :JonatanChristie ; :opponent :LakshyaSen ; :winner :LakshyaSen ;
+    :partOf :ParisOlympics2024 ;
+    :round "Group Stage (Group L)" ; :score "21-18, 21-12" ;
+    :playedOn "2024-07-31"^^xsd:date .
+
+:Match3 a :Match ;
+    rdfs:label "French Open 2024 Semifinal — Vitidsarn def. Sen" ;
+    :player :LakshyaSen ; :opponent :KunlavutVitidsarn ; :winner :KunlavutVitidsarn ;
+    :partOf :FrenchOpen2024 ;
+    :round "Semifinal" ; :score "20-22, 21-13, 21-11" ;
+    :playedOn "2024-03-09"^^xsd:date .
+
+:Match3Reverse a :Match ;
+    rdfs:label "French Open 2024 Semifinal — from Vitidsarn's perspective" ;
+    :player :KunlavutVitidsarn ; :opponent :LakshyaSen ; :winner :KunlavutVitidsarn ;
+    :partOf :FrenchOpen2024 ;
+    :round "Semifinal" ; :score "20-22, 21-13, 21-11" ;
+    :playedOn "2024-03-09"^^xsd:date .
+
+:Match4 a :Match ;
+    rdfs:label "Thailand Open 2026 Quarterfinal — Vitidsarn def. Sen" ;
+    :player :LakshyaSen ; :opponent :KunlavutVitidsarn ; :winner :KunlavutVitidsarn ;
+    :partOf :ThailandOpen2026 ;
+    :round "Quarterfinal" ; :score "21-19, 21-16" ;
+    :playedOn "2026-05-15"^^xsd:date .
+
+:Match4Reverse a :Match ;
+    rdfs:label "Thailand Open 2026 Quarterfinal — from Vitidsarn's perspective" ;
+    :player :KunlavutVitidsarn ; :opponent :LakshyaSen ; :winner :KunlavutVitidsarn ;
+    :partOf :ThailandOpen2026 ;
+    :round "Quarterfinal" ; :score "21-19, 21-16" ;
+    :playedOn "2026-05-15"^^xsd:date .
+
+:LakshyaSen        :participatesIn :Match1, :Match2, :Match3, :Match4 .
+:JonatanChristie   :participatesIn :Match1Reverse, :Match2Reverse .
+:KunlavutVitidsarn :participatesIn :Match3Reverse, :Match4Reverse .
+
+
+#################################################################
+#  Named Individuals — Performance (derived from the matches above)
+#################################################################
+
+:LakshyaSenPerformance a :Performance ;
+    rdfs:label "Lakshya Sen — Performance Summary" ;
+    :matchesPlayedCount 4 ; :winRate "0.25"^^xsd:float .
+:LakshyaSen :hasPerformance :LakshyaSenPerformance .
+
+:JonatanChristiePerformance a :Performance ;
+    rdfs:label "Jonatan Christie — Performance Summary" ;
+    :matchesPlayedCount 2 ; :winRate "0.50"^^xsd:float .
+:JonatanChristie :hasPerformance :JonatanChristiePerformance .
+
+:KunlavutVitidsarnPerformance a :Performance ;
+    rdfs:label "Kunlavut Vitidsarn — Performance Summary" ;
+    :matchesPlayedCount 2 ; :winRate "1.00"^^xsd:float .
+:KunlavutVitidsarn :hasPerformance :KunlavutVitidsarnPerformance .
+
+
+#################################################################
+#  Named Individuals — Rankings
+#  Real live snapshot: BWF Men's Singles, Week 6, 2026.
+#  Source: bwfworldtour.bwfbadminton.com, fetched via
+#  badminton_assistant.bwf_player_ranking.scrape_top_pages().
+#################################################################
+
+:RankingKunlavutVitidsarn_W6_2026 a :Ranking ;
+    :rank 1 ; :points 18050 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:KunlavutVitidsarn :hasRanking :RankingKunlavutVitidsarn_W6_2026 .
+
+:RankingJonatanChristie_W6_2026 a :Ranking ;
+    :rank 2 ; :points 17750 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:JonatanChristie :hasRanking :RankingJonatanChristie_W6_2026 .
+
+:RankingJiaHengTeh_W6_2026 a :Ranking ;
+    :rank 3 ; :points 17300 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:JiaHengTeh :hasRanking :RankingJiaHengTeh_W6_2026 .
+
+:RankingLohKeanYew_W6_2026 a :Ranking ;
+    :rank 4 ; :points 17120 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:LohKeanYew :hasRanking :RankingLohKeanYew_W6_2026 .
+
+:RankingAlwiFarhan_W6_2026 a :Ranking ;
+    :rank 5 ; :points 17100 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:AlwiFarhan :hasRanking :RankingAlwiFarhan_W6_2026 .
+
+:RankingLakshyaSen_W6_2026 a :Ranking ;
+    :rank 6 ; :points 15890 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:LakshyaSen :hasRanking :RankingLakshyaSen_W6_2026 .
+
+:RankingChiYuJen_W6_2026 a :Ranking ;
+    :rank 7 ; :points 15470 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:ChiYuJen :hasRanking :RankingChiYuJen_W6_2026 .
+
+:RankingTharunMannepalli_W6_2026 a :Ranking ;
+    :rank 8 ; :points 15320 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:TharunMannepalli :hasRanking :RankingTharunMannepalli_W6_2026 .
+
+:RankingLinChunYi_W6_2026 a :Ranking ;
+    :rank 9 ; :points 14000 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:LinChunYi :hasRanking :RankingLinChunYi_W6_2026 .
+
+:RankingKidambiSrikanth_W6_2026 a :Ranking ;
+    :rank 10 ; :points 13870 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:KidambiSrikanth :hasRanking :RankingKidambiSrikanth_W6_2026 .
+
+:RankingPanitchaphonTeeraratsakul_W6_2026 a :Ranking ;
+    :rank 11 ; :points 13750 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:PanitchaphonTeeraratsakul :hasRanking :RankingPanitchaphonTeeraratsakul_W6_2026 .
+
+:RankingBrianYang_W6_2026 a :Ranking ;
+    :rank 12 ; :points 13390 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:BrianYang :hasRanking :RankingBrianYang_W6_2026 .
+
+:RankingJasonGunawan_W6_2026 a :Ranking ;
+    :rank 13 ; :points 13290 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:JasonGunawan :hasRanking :RankingJasonGunawan_W6_2026 .
+
+:RankingKiranGeorge_W6_2026 a :Ranking ;
+    :rank 14 ; :points 13220 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:KiranGeorge :hasRanking :RankingKiranGeorge_W6_2026 .
+
+:RankingLeeZiiJia_W6_2026 a :Ranking ;
+    :rank 15 ; :points 13110 ; :category "Men's Singles" ; :week 6 ; :year 2026 .
+:LeeZiiJia :hasRanking :RankingLeeZiiJia_W6_2026 .
